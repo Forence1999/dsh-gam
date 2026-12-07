@@ -1,0 +1,35 @@
+{
+  "name": "dsh-gam",
+  "version": "0.0.1",
+  "description": "Gam (鲸会): a DSH-native project collaboration plugin where people, agents, skills, plugins and connectors are all project members. Project in planning.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "gam",
+    "collaboration",
+    "im"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Forence1999/dsh-gam.git"
+  },
+  "homepage": "https://github.com/Forence1999/dsh-gam#readme",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
