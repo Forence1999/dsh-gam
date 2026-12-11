@@ -1,0 +1,15 @@
+# 本地开发用 PostgreSQL；在仓库根目录执行 docker compose -f apps/server/compose.yaml up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gam
+      POSTGRES_PASSWORD: gam
+      POSTGRES_DB: gam
+    ports:
+      - "5432:5432"
+    volumes:
+      - gam-postgres:/var/lib/postgresql/data
+
+volumes:
+  gam-postgres:

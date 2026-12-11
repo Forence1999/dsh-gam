@@ -1,0 +1,702 @@
+/* 颜色、圆角、阴影全部使用 DSH 的 --dsw-* token，明暗主题由宿主切换 */
+.root {
+  --ink: var(--dsw-alias-label-primary);
+  --ink2: var(--dsw-alias-label-secondary);
+  --ink3: var(--dsw-alias-label-tertiary);
+  --line: var(--dsw-alias-border-l2);
+  --hover: var(--dsw-alias-interactive-bg-hover);
+  --active: var(--dsw-alias-interactive-bg-active);
+  --card: var(--dsw-alias-bg-layer-1);
+  --primary: var(--dsw-alias-button-primary-fill);
+  --on-primary: var(--dsw-alias-label-primary-inverted);
+  --danger: var(--dsw-alias-state-error-primary);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--dsw-alias-bg-base);
+  font-family: var(--dsw-font-family);
+  font-size: 14px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.root :is(h2, h3, p) {
+  margin: 0;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--dsw-alias-link);
+  outline-offset: 2px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.muted {
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.success {
+  color: var(--dsw-alias-state-success-primary);
+  font-size: 12px;
+}
+
+/* ---- 左侧导航栏 ---- */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 68px;
+  flex: none;
+  padding: 16px 0 12px;
+  border-right: 0.5px solid var(--line);
+}
+
+.railAvatar {
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+
+.railAvatar:hover {
+  transform: scale(1.06);
+}
+
+.railButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 52px;
+  padding: 8px 0 6px;
+  border: none;
+  border-radius: var(--dsw-radius-md, 12px);
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.railButton:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.railButtonActive,
+.railButtonActive:hover {
+  background: var(--active);
+  color: var(--ink);
+}
+
+.railIcon {
+  position: relative;
+  display: inline-flex;
+}
+
+.railLabel {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* 左侧栏图标渲染在 .root 之外，角标颜色直接使用 DSH token */
+.railBadge,
+.badge {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dsw-alias-state-error-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.railBadge {
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  box-shadow: 0 0 0 2px var(--dsw-alias-bg-base);
+}
+
+/* DSH 左侧栏中图标右侧紧挨文字，只显示红点，具体数字见插件内导航栏 */
+.panelIconBadge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.railFoot {
+  display: flex;
+  margin-top: auto;
+  padding: 8px;
+}
+
+.panelIcon {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ---- 主区域与提示条 ---- */
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.banner,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px 0;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--dsw-radius-md, 12px);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.banner {
+  background: color-mix(in srgb, var(--dsw-alias-link) 9%, var(--dsw-alias-bg-base));
+  color: var(--ink2);
+}
+
+.banner > svg {
+  flex: none;
+  color: var(--dsw-alias-link);
+}
+
+.error {
+  background: color-mix(in srgb, var(--danger) 9%, var(--dsw-alias-bg-base));
+  color: var(--danger);
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ink3);
+  font-size: 13px;
+}
+
+/* ---- 会话列表 ---- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 280px;
+  flex: none;
+  min-height: 0;
+  padding: 0 8px 8px;
+  border-right: 0.5px solid var(--line);
+  overflow-y: auto;
+}
+
+.listHeader {
+  padding: 18px 10px 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.listEmpty {
+  padding: 24px 10px;
+  color: var(--ink3);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: var(--dsw-radius-md, 12px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.15s;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.rowActive,
+.rowActive:hover {
+  background: var(--active);
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rowTitleText {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTime {
+  flex: none;
+  color: var(--ink3);
+  font-size: 11px;
+}
+
+.rowPreview {
+  overflow: hidden;
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ---- 聊天窗口 ---- */
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chatHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  flex: none;
+  padding: 0 20px;
+  border-bottom: 0.5px solid var(--line);
+}
+
+.chatTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px 20px 16px;
+  overflow-y: auto;
+}
+
+.loadOlder {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+
+.timeDivider {
+  align-self: center;
+  margin: 14px 0 6px;
+  color: var(--ink3);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 72%;
+  margin-top: 10px;
+  align-self: flex-start;
+  animation: rise 0.25s var(--ease) both;
+}
+
+.messageGrouped {
+  margin-top: 3px;
+}
+
+.messageMine {
+  align-self: flex-end;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.messageAvatar {
+  display: inline-flex;
+  width: 28px;
+  flex: none;
+}
+
+.bubble {
+  padding: 8px 12px;
+  border-radius: 16px 16px 16px 6px;
+  background: var(--hover);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubbleMine {
+  border-radius: 16px 16px 6px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.composerWrap {
+  flex: none;
+  padding: 0 20px 16px;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-lg, 16px);
+  background: var(--card);
+  box-shadow: var(--dsw-elevation-soft);
+  transition: border-color 0.15s;
+}
+
+.composer:focus-within {
+  border-color: var(--dsw-alias-state-business-primary);
+}
+
+.composerInput {
+  flex: 1;
+  max-height: 160px;
+  padding: 5px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+}
+
+.composerInput::placeholder {
+  color: var(--dsw-alias-label-dimmed);
+}
+
+.sendButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  cursor: pointer;
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.sendButton:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.sendButton:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+/* ---- 联系人与设置：卡片布局 ---- */
+
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 0.5px solid var(--line);
+  border-radius: var(--dsw-radius-lg, 16px);
+  background: var(--card);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.count {
+  color: var(--ink3);
+  font-weight: 400;
+}
+
+.formRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  color: var(--ink2);
+  font-size: 12px;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.idHint {
+  overflow: hidden;
+  color: var(--ink3);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profileName {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.idChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--hover);
+  color: var(--ink2);
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.15s;
+}
+
+.idChip:hover {
+  background: var(--active);
+}
+
+.idChipText {
+  overflow: hidden;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warning {
+  padding: 8px 12px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-state-warn-label, var(--ink));
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.loginList {
+  display: flex;
+  flex-direction: column;
+}
+
+.loginRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l1);
+}
+
+.loginLabel {
+  width: 64px;
+  flex: none;
+  color: var(--ink2);
+  font-size: 13px;
+}
+
+.loginBound {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 14%, transparent);
+  color: var(--dsw-alias-state-success-primary);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.link {
+  flex: none;
+  color: var(--dsw-alias-link);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.signOutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.root .danger {
+  flex: none;
+  color: var(--danger);
+}
+
+/* ---- 创建账号 ---- */
+
+.preparing {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.preparingCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 340px;
+  padding: 32px 28px;
+  border-radius: var(--dsw-radius-xl, 20px);
+  background: var(--card);
+  box-shadow: var(--dsw-elevation-soft);
+  text-align: center;
+}
+
+.preparingLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--ink2);
+}
+
+.preparingTitle {
+  font-size: 15px;
+  font-weight: 600;
+}

@@ -17,9 +17,7 @@ dependencies = [
     "pandas>=2.2.0",
     "pyarrow>=24.0.0",
     "deepseek-harness-sdk==0.2.2rc2",
-    "fastapi>=0.143.1",
-    "uvicorn>=0.54.0",
-    "python-multipart>=0.0.33",
+    "gam-server",
 ]
 
 [tool.pytest.ini_options]
@@ -81,6 +79,12 @@ line-ending = "lf"
 
 [tool.uv]
 cache-dir = ".cache/uv"
+
+[tool.uv.workspace]
+members = ["apps/server"]
+
+[tool.uv.sources]
+gam-server = { workspace = true }
 
 [[tool.uv.index]]
 name = "tencent"

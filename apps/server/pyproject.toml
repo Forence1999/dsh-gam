@@ -1,0 +1,22 @@
+[project]
+name = "gam-server"
+version = "0.0.1"
+description = "Gam 中心服务端：账号、联系人、项目与消息"
+requires-python = "==3.13.*"
+dependencies = [
+    "asyncpg>=0.30.0",
+    "fastapi>=0.143.1",
+    "httpx>=0.29.0",
+    "loguru>=0.7.3",
+    "orjson>=3.10.0",
+    "pydantic-settings>=2.10.0",
+    "sqlalchemy[asyncio]>=2.0.40",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
