@@ -1,0 +1,23 @@
+{
+  "recommendations": [
+    // Python Core Extensions
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+
+    // Formatting Extensions (格式化插件)
+    "charliermarsh.ruff",
+    "esbenp.prettier-vscode",
+    "editorconfig.editorconfig",
+    "foxundermoon.shell-format",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "gabor.jsonl-gazelle",
+    "DavidAnson.vscode-markdownlint",
+
+    // Development Tools
+    "formulahendry.code-runner",
+    "mikestead.dotenv",
+    "mhutchie.git-graph"
+  ]
+}

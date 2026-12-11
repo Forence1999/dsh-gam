@@ -1,0 +1,101 @@
+{
+  // ========== Editor Default Settings ==========
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  // ========== Python Formatting Settings ==========
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit",
+      "source.organizeImports": "explicit"
+    }
+  },
+  // ========== Markdown Formatting Settings ==========
+  "[markdown]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
+    "editor.formatOnSave": true
+  },
+  // ========== JSON/YAML Formatting Settings ==========
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": true
+  },
+  "[yaml]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  // ========== Shell Script Formatting ==========
+  "[shellscript]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "foxundermoon.shell-format",
+    "editor.formatOnSave": true
+  },
+  // ========== HTML/XML Formatting ==========
+  "[html]": {
+    "editor.tabSize": 2,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[xml]": {
+    "editor.tabSize": 2,
+    "editor.formatOnSave": true
+  },
+  // ========== Large File Protection ==========
+  "workbench.editorLargeFileConfirmation": 10,
+  // ========== Git ==========
+  "git.ignoredRepositories": [],
+  // ========== File Associations ==========
+  "files.associations": {
+    "*.mdc": "markdown",
+    "*.env*": "dotenv",
+    "*.code-workspace": "jsonc",
+    "SKILL.md": "markdown",
+    "skill.md": "markdown",
+    "**/SKILL.md": "markdown",
+    "**/skill.md": "markdown"
+  },
+  // ========== Python Testing ==========
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
+  "python.testing.unittestEnabled": false,
+  // ========== Code Runner ==========
+  "code-runner.clearPreviousOutput": true,
+  "code-runner.saveFileBeforeRun": true,
+  "code-runner.executorMap": {
+    "python": "uv run"
+  },
+  // ========== Python Analysis ==========
+  "python.terminal.activateEnvironment": false,
+  "python.analysis.typeCheckingMode": "off",
+  "python.analysis.runMode": "openFilesOnly",
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportUnknownParameterType": "none",
+    "reportUnknownVariableType": "none",
+    "reportUnknownMemberType": "none",
+    "reportUnknownArgumentType": "none",
+    "reportUnknownLambdaType": "none",
+    "reportImplicitStringConcatenation": "none"
+  },
+  // ========== Live Preview ==========
+  "livePreview.portNumber": 18080,
+  "python-envs.pythonProjects": [
+    {
+      "path": ".",
+      "envManager": "ms-python.python:venv",
+      "packageManager": "ms-python.python:pip"
+    }
+  ],
+  "markdown-preview-enhanced.pandocArguments": []
+}

@@ -1,0 +1,106 @@
+[project]
+name = "dsh-gam"
+version = "0.0.1"
+description = "Gam（鲸会）：DeepSeek Harness 原生的项目协作插件"
+requires-python = "==3.13.*"
+
+dependencies = [
+    "click>=8.1.0",
+    "loguru>=0.7.3",
+    "openai>=1.0.0",
+    "orjson>=3.10.0",
+    "requests>=2.32.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.0",
+    "xxhash>=3.4.0",
+    "polaris-cpp-py>=0.3.0",
+    "pandas>=2.2.0",
+    "pyarrow>=24.0.0",
+    "deepseek-harness-sdk==0.2.2rc2",
+    "fastapi>=0.143.1",
+    "uvicorn>=0.54.0",
+    "python-multipart>=0.0.33",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short --durations=10"
+log_cli = true
+log_cli_level = "INFO"
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/tests/*", "*/test_*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["."]
+force-exclude = true
+include = ["apps/**/*.py", "docs/**/*.py", "tests/**/*.py"]
+extend-exclude = [
+    "tmp",
+    "node_modules",
+]
+
+[tool.ruff.lint]
+exclude = ["docs/**", "tests/**"]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "C4",
+    "UP",
+    "SIM",
+    "PIE",
+    "RET",
+    "ARG",
+    "PTH",
+]
+fixable = ["ALL"]
+ignore = ["E501", "B008", "ARG001", "ARG002"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.uv]
+cache-dir = ".cache/uv"
+
+[[tool.uv.index]]
+name = "tencent"
+url = "https://mirrors.cloud.tencent.com/pypi/simple/"
+default = true
+
+[tool.pyright]
+include = ["apps", "tests"]
+exclude = [
+    "**/.*",
+    ".venv",
+    "**/node_modules",
+    "**/__pycache__",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-cov>=6.0.0",
+    "coverage>=7.6.9",
+    "pre-commit>=4.0.1",
+    "ruff>=0.13.2",
+]
