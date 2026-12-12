@@ -1,20 +1,20 @@
 {
   "name": "dsh-gam",
   "version": "0.0.1",
-  "description": "Gam (鲸会): a DSH-native project collaboration plugin where people, agents, skills, plugins and connectors are all project members.",
+  "description": "Gam (鲸会): a DSH-native group collaboration plugin where people, agents, skills, plugins and connectors are all group members.",
   "type": "module",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.png"
   },
   "files": [
     "lib",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg"
+    "icon.png"
   ],
   "keywords": [
     "dsh",
@@ -47,6 +47,8 @@
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-agent-default-model": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-agent-preset-registry": "0.2.2-rc.5",
     "@deepseek-ai/dsh-api-gateway": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-locale": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-store": "0.2.2-rc.5",
@@ -55,6 +57,8 @@
     "@deepseek-ai/dsh-client-ui-sidebar": "0.2.2-rc.5",
     "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.5",
     "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-skill": "0.2.2-rc.5",
     "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5",
     "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.5",
     "@deepseek-ai/schemastery": "^3.19.0",

@@ -10,7 +10,7 @@ const PROVIDERS: IdentityProvider[] = ['phone', 'email', 'github']
 /** 设置页的「登录方式」：绑定手机号、邮箱或 GitHub；该身份已属于其他账号时本设备切换过去 */
 export function LoginMethods({ t, store }: Props) {
   const identities = useGam(store, (s) => s.identities)
-  const hasData = useGam(store, (s) => s.contacts.length > 0 || s.projects.length > 0)
+  const hasData = useGam(store, (s) => s.contacts.length > 0 || s.groups.length > 0)
   if (identities === null) return null
   return (
     <section className={styles.card}>

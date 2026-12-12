@@ -1,6 +1,6 @@
 # dsh-gam
 
-Gam（鲸会）：DeepSeek Harness（DSH）原生的项目协作插件，把人、Agent、Skill / 插件和外部 Connector 都作为项目成员纳入同一个项目群中协作与分发，产品定位与安装说明见 [docs/overview.md](docs/overview.md)。
+Gam（鲸会）：DeepSeek Harness（DSH）原生的群组协作插件，把人、Agent、Skill / 插件和外部 Connector 都作为群组成员纳入同一个群组中协作与分发，产品定位与安装说明见 [docs/overview.md](docs/overview.md)。
 
 ## 项目约定
 

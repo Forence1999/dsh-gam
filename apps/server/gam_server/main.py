@@ -18,7 +18,7 @@ from gam_server.config import settings
 from gam_server.db import Database
 from gam_server.errors import AppError
 from gam_server.hub import Hub
-from gam_server.routers import accounts, auth, contacts, projects, ws
+from gam_server.routers import accounts, auth, contacts, groups, invites, ws
 
 
 @asynccontextmanager
@@ -33,9 +33,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Gam Server", lifespan=lifespan)
 # 插件浏览器端从 DSH 页面跨域访问；认证只依赖 Bearer token、不使用 cookie，因此允许任意来源
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-for router in (accounts.router, auth.router, contacts.router, projects.router):
+for router in (accounts.router, auth.router, contacts.router, invites.router, groups.router):
     app.include_router(router, prefix="/api")
 app.include_router(ws.router)
+app.include_router(invites.page)
 
 
 @app.exception_handler(AppError)

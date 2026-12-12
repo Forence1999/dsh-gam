@@ -1,6 +1,6 @@
 # server
 
-Gam 中心服务端（Python 3.13、FastAPI + uvicorn、PostgreSQL）：账号、联系人、项目与消息的存储，以及向在线成员推送新消息。设计见 [docs/human-im/design.md](../../docs/human-im/design.md)。
+Gam 中心服务端（Python 3.13、FastAPI + uvicorn、PostgreSQL）：账号、联系人、群组与消息的存储，以及向在线成员推送新消息。设计见 [docs/human-im/design.md](../../docs/human-im/design.md)。
 
 ## 本地运行
 

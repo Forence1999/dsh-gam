@@ -1,4 +1,4 @@
-"""PostgreSQL 表结构：账号与登录身份、成员、项目、消息、联系人。"""
+"""PostgreSQL 表结构：账号与登录身份、成员、群组、消息、联系人。"""
 
 import uuid
 from datetime import datetime
@@ -78,23 +78,24 @@ class Member(Base):
     created_at: Mapped[datetime] = _created_at_column()
 
 
-class Project(Base):
-    """会话即项目：direct 是恰好两个成员的一对一项目，direct_key 保证同一对成员只有一个。"""
+class Group(Base):
+    """会话即群组：direct 是恰好两个成员的一对一群组，multi 有话题与管理者 owner_id。"""
 
-    __tablename__ = "projects"
+    __tablename__ = "groups"
 
     id: Mapped[uuid.UUID] = _id_column()
     kind: Mapped[str] = mapped_column(String(16))
     topic: Mapped[str | None] = mapped_column(String(200))
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("members.id"))
     direct_key: Mapped[str | None] = mapped_column(String(80), unique=True)
     last_seq: Mapped[int] = mapped_column(BigInteger, default=0)
     created_at: Mapped[datetime] = _created_at_column()
 
 
-class ProjectMember(Base):
-    __tablename__ = "project_members"
+class GroupMember(Base):
+    __tablename__ = "group_members"
 
-    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id"), primary_key=True)
+    group_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("groups.id"), primary_key=True)
     member_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("members.id"), primary_key=True, index=True
     )
@@ -103,16 +104,48 @@ class ProjectMember(Base):
 
 
 class Message(Base):
-    """消息：seq 在项目内单调递增；content 按 type 区分，目前只有 text。"""
+    """消息：seq 在群组内单调递增；content 按 type 区分；reply_to_id 指向被引用的消息。"""
 
     __tablename__ = "messages"
-    __table_args__ = (UniqueConstraint("project_id", "seq"),)
+    __table_args__ = (UniqueConstraint("group_id", "seq"),)
 
     id: Mapped[uuid.UUID] = _id_column()
-    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id"))
+    group_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("groups.id"))
     seq: Mapped[int] = mapped_column(BigInteger)
     sender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("members.id"))
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    reply_to_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("messages.id"))
+    created_at: Mapped[datetime] = _created_at_column()
+
+
+class MessageReaction(Base):
+    """消息上的 Reaction：同一成员对同一消息的同一 Emoji 只有一行。"""
+
+    __tablename__ = "message_reactions"
+
+    message_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("messages.id"), primary_key=True)
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("members.id"), primary_key=True)
+    emoji: Mapped[str] = mapped_column(String(32), primary_key=True)
+    created_at: Mapped[datetime] = _created_at_column()
+
+
+class Invite(Base):
+    """邀请链接：kind 为 contact 时邀请人加为联系人，为 group 时加入 group_id 指定的群组。
+
+    code 是链接中的随机串；max_uses 为 NULL 表示不限次数；群组删除时邀请一并删除。
+    """
+
+    __tablename__ = "invites"
+
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    group_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("groups.id", ondelete="CASCADE"), index=True
+    )
+    inviter_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("members.id"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    max_uses: Mapped[int | None] = mapped_column()
+    used_count: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = _created_at_column()
 
 

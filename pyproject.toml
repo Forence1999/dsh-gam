@@ -1,7 +1,7 @@
 [project]
 name = "dsh-gam"
 version = "0.0.1"
-description = "Gam（鲸会）：DeepSeek Harness 原生的项目协作插件"
+description = "Gam（鲸会）：DeepSeek Harness 原生的群组协作插件"
 requires-python = "==3.13.*"
 
 dependencies = [

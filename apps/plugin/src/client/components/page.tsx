@@ -55,7 +55,7 @@ export function Page({ t, store: instance }: { t: Translate; store: GamStore }) 
       </div>
     )
   }
-  const unread = state.projects.reduce((sum, p) => sum + (p.id === state.activeProjectId ? 0 : unreadOf(p)), 0)
+  const unread = state.groups.reduce((sum, p) => sum + (p.id === state.activeGroupId ? 0 : unreadOf(p)), 0)
   const incoming = state.requests.filter((r) => r.to.id === state.account?.member.id).length
   const badges: Partial<Record<View, number>> = { chats: unread, contacts: incoming }
 
@@ -123,7 +123,7 @@ export function Page({ t, store: instance }: { t: Translate; store: GamStore }) 
 export function PanelIcon({ size }: { size: number }) {
   if (store === null) return <IconUserOutlineRegular size={size} />
   const unread = useGam(store, (s) =>
-    s.projects.reduce((sum, p) => sum + (p.id === s.activeProjectId ? 0 : unreadOf(p)), 0),
+    s.groups.reduce((sum, p) => sum + (p.id === s.activeGroupId ? 0 : unreadOf(p)), 0),
   )
   return (
     <span className={styles.panelIcon}>

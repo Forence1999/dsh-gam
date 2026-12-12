@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import { Button, IconPlusOutlineRegular, IconUserOutlineRegular, Input } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  Button,
+  IconCheckOutlineRegular,
+  IconCopyOutlineRegular,
+  IconLinkOutlineRegular,
+  IconPlusOutlineRegular,
+  IconUserOutlineRegular,
+  Input,
+} from '@deepseek-ai/dsh-client-ui-primitives'
 import type { Member } from '../../protocol.ts'
 import { useGam } from '../store.ts'
 import styles from './page.module.css'
@@ -9,8 +17,26 @@ export function Contacts({ t, store }: Props) {
   const myId = useGam(store, (s) => s.account?.member.id)
   const requests = useGam(store, (s) => s.requests)
   const contacts = useGam(store, (s) => s.contacts)
+  const contactInvite = useGam(store, (s) => s.contactInvite)
   const [target, setTarget] = useState('')
   const [sent, setSent] = useState(false)
+  const [invite, setInvite] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const copyInvite = async () => {
+    if (!contactInvite) return
+    await navigator.clipboard.writeText(contactInvite.url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  const join = async () => {
+    const code = inviteCode(invite)
+    if (!code) return
+    if (await store.acceptInvite(code)) {
+      setInvite('')
+    }
+  }
   const incoming = requests.filter((r) => r.to.id === myId)
   const outgoing = requests.filter((r) => r.from.id === myId)
 
@@ -83,6 +109,38 @@ export function Contacts({ t, store }: Props) {
         ) : null}
 
         <section className={styles.card}>
+          <h3 className={styles.cardTitle}>{t('invites.title' as never)}</h3>
+          <div className={styles.formRow}>
+            <Input
+              className={styles.grow}
+              icon={<IconLinkOutlineRegular size={16} />}
+              value={invite}
+              placeholder={t('invites.codePlaceholder' as never)}
+              onChange={(e) => setInvite(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void join()}
+            />
+            <Button variant="primary" size="sm" disabled={!inviteCode(invite)} onClick={() => void join()}>
+              {t('invites.join' as never)}
+            </Button>
+          </div>
+          {contactInvite ? (
+            <div className={styles.inviteLink}>
+              <span className={styles.inviteUrl}>{contactInvite.url}</span>
+              <Button variant="outline" size="sm" icon={copied ? <IconCheckOutlineRegular size={14} /> : <IconCopyOutlineRegular size={14} />} onClick={() => void copyInvite()}>
+                {copied ? t('settings.copied' as never) : t('invites.copy' as never)}
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.formRow}>
+              <span className={`${styles.muted} ${styles.grow}`}>{t('invites.hint' as never)}</span>
+              <Button variant="outline" size="sm" onClick={() => void store.createContactInvite()}>
+                {t('invites.create' as never)}
+              </Button>
+            </div>
+          )}
+        </section>
+
+        <section className={styles.card}>
           <h3 className={styles.cardTitle}>
             {t('contacts.list' as never)}
             <span className={styles.count}>{contacts.length}</span>
@@ -99,6 +157,13 @@ export function Contacts({ t, store }: Props) {
       </div>
     </div>
   )
+}
+
+/** 输入框里可以是完整链接或单独的邀请码 */
+export function inviteCode(value: string): string {
+  const trimmed = value.trim()
+  const match = /\/invite\/([a-z0-9]{6,16})/i.exec(trimmed)
+  return match ? match[1] : trimmed
 }
 
 function MemberRow({ member, children }: { member: Member; children: React.ReactNode }) {

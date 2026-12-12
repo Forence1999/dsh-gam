@@ -1,4 +1,4 @@
-"""联系人服务：发送、同意、拒绝好友申请；同意后建立双向联系人关系与一对一项目。"""
+"""联系人服务：发送、同意、拒绝好友申请；同意后建立双向联系人关系与一对一群组。"""
 
 import uuid
 
@@ -7,9 +7,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gam_server.errors import AppError, ForbiddenError, NotFoundError
-from gam_server.models import Contact, ContactRequest, Member, Project
+from gam_server.models import Contact, ContactRequest, Group, Member
 from gam_server.schemas import ContactRequestOut, MemberOut
-from gam_server.services.projects import ensure_direct_project
+from gam_server.services.groups import ensure_direct_group
 
 
 async def list_contacts(session: AsyncSession, owner_id: uuid.UUID) -> list[Member]:
@@ -39,8 +39,8 @@ async def list_pending_requests(
 
 async def create_request(
     session: AsyncSession, from_id: uuid.UUID, to_id: uuid.UUID
-) -> tuple[ContactRequest, Project | None]:
-    """发送申请；对方已向自己发出待处理申请时直接同意它，返回的项目不为 None。"""
+) -> tuple[ContactRequest, Group | None]:
+    """发送申请；对方已向自己发出待处理申请时直接同意它，返回的群组不为 None。"""
     if from_id == to_id:
         raise AppError("不能添加自己为联系人")
     if await session.get(Member, to_id) is None:
@@ -64,8 +64,8 @@ async def create_request(
 
 async def respond(
     session: AsyncSession, member_id: uuid.UUID, request_id: uuid.UUID, *, accept: bool
-) -> tuple[ContactRequest, Project | None]:
-    """申请的接收方同意或拒绝；同意时返回新建或已有的一对一项目。"""
+) -> tuple[ContactRequest, Group | None]:
+    """申请的接收方同意或拒绝；同意时返回新建或已有的一对一群组。"""
     request = await session.get(ContactRequest, request_id)
     if request is None or request.status != "pending":
         raise NotFoundError("申请不存在或已处理")
@@ -103,7 +103,7 @@ async def _pending(
     )
 
 
-async def _accept(session: AsyncSession, request: ContactRequest) -> Project:
+async def _accept(session: AsyncSession, request: ContactRequest) -> Group:
     request.status = "accepted"
     await session.execute(
         insert(Contact)
@@ -115,7 +115,7 @@ async def _accept(session: AsyncSession, request: ContactRequest) -> Project:
         )
         .on_conflict_do_nothing()
     )
-    project = await ensure_direct_project(session, request.from_id, request.to_id)
+    group = await ensure_direct_group(session, request.from_id, request.to_id)
     await session.commit()
     await session.refresh(request)
-    return project
+    return group

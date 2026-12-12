@@ -9,24 +9,56 @@ export interface Member {
 export interface TextContent {
   type: 'text'
   text: string
+  /** @ 的成员 ID；为空表示没有 @ */
+  mentions: string[]
 }
 
-export type MessageContent = TextContent
+/** 成员变化写进消息流的事件：actorId 是操作者，targetId 是新增成员、退出的成员或新管理者 */
+export interface SystemContent {
+  type: 'system'
+  event: 'group_created' | 'member_added' | 'member_left' | 'member_removed' | 'owner_transferred'
+  actorId: string
+  targetId: string | null
+}
 
-export interface Message {
+export type MessageContent = TextContent | SystemContent
+
+/** 引用摘要：只带一层，不含 replyTo 与 reactions */
+export interface MessagePreview {
   id: string
-  projectId: string
-  /** 项目内单调递增的序号 */
   seq: number
   senderId: string
   content: MessageContent
+}
+
+export interface Reaction {
+  emoji: string
+  /** 已添加该 Emoji 的成员 */
+  memberIds: string[]
+}
+
+export interface Message {
+  id: string
+  groupId: string
+  /** 群组内单调递增的序号 */
+  seq: number
+  senderId: string
+  content: MessageContent
+  replyTo: MessagePreview | null
+  /** 按首次添加时间排序 */
+  reactions: Reaction[]
   createdAt: string
 }
 
-export interface Project {
+/** group.updated 推送的群组快照：成员各自的已读位置不同，不带 lastReadSeq */
+export type GroupFrame = Omit<Group, 'lastReadSeq'>
+
+export interface Group {
   id: string
-  kind: 'direct' | 'group'
+  kind: 'direct' | 'multi'
   topic: string | null
+  /** 多人群组的管理者；一对一为 null */
+  ownerId: string | null
   members: Member[]
   lastSeq: number
   /** 当前成员的已读位置；未读数为 lastSeq - lastReadSeq */
@@ -79,14 +111,44 @@ export interface GithubAuthStatus {
   result: AuthResult | null
 }
 
+export interface Invite {
+  code: string
+  kind: 'contact' | 'group'
+  /** 群组邀请时被加入的群组；联系人邀请为 null */
+  groupId: string | null
+  inviter: Member
+  /** 展示用：群组邀请为话题，联系人邀请为邀请人昵称 */
+  title: string
+  expiresAt: string
+  /** null 表示不限次数 */
+  remainingUses: number | null
+}
+
+export interface InviteLink extends Invite {
+  url: string
+}
+
+export interface InviteAccepted {
+  kind: 'contact' | 'group'
+  /** 接受后打开的会话 */
+  group: GroupFrame
+}
+
 /** 服务端经 WebSocket 推送的帧 */
 export type ServerFrame =
   | { type: 'ready'; payload: Me }
   | { type: 'me.updated'; payload: Me }
   | { type: 'member.updated'; payload: Member }
-  | { type: 'project.read'; payload: { projectId: string; lastReadSeq: number } }
+  | { type: 'group.read'; payload: { groupId: string; lastReadSeq: number } }
   | { type: 'message.created'; payload: Message }
+  | {
+      type: 'message.reactions.updated'
+      payload: { groupId: string; messageId: string; reactions: Reaction[] }
+    }
   | { type: 'contactRequest.updated'; payload: ContactRequest }
+  | { type: 'group.updated'; payload: GroupFrame }
+  | { type: 'group.removed'; payload: { groupId: string } }
+  | { type: 'contact.added'; payload: Member }
 
 /** 客户端经 WebSocket 发送的帧 */
 export type ClientFrame = { type: 'auth'; payload: { token: string } }

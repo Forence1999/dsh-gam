@@ -1,6 +1,6 @@
 # 账号与登录（V3）：首次打开自动创建账号，绑定手机号、邮箱或 GitHub 后可在其他设备登录
 
-**结论**：插件首次打开时自动创建账号，不需要填写任何信息；界面提示用户绑定手机号、邮箱或 GitHub。「绑定」与「登录」是同一个操作：该身份未被使用时绑定到当前账号，已属于其他账号时本设备切换到那个账号。手机号与邮箱直接填写、不发验证码；GitHub 用 OAuth 授权，插件通过轮询拿到结果。联系人、项目与消息本来就保存在服务端，同一账号在多台设备登录后看到相同数据；V3 只补充已读位置与个人资料变化的推送。IM 部分的设计见 [design.md](./design.md)。
+**结论**：插件首次打开时自动创建账号，不需要填写任何信息；界面提示用户绑定手机号、邮箱或 GitHub。「绑定」与「登录」是同一个操作：该身份未被使用时绑定到当前账号，已属于其他账号时本设备切换到那个账号。手机号与邮箱直接填写、不发验证码；GitHub 用 OAuth 授权，插件通过轮询拿到结果。联系人、群组与消息本来就保存在服务端，同一账号在多台设备登录后看到相同数据；V3 只补充已读位置与个人资料变化的推送。IM 部分的设计见 [design.md](./design.md)。
 
 ## 1. 模块划分：身份归属判断集中在服务端 identities 模块
 
@@ -33,7 +33,7 @@ apps/plugin/src/client/
 | 已属于当前账号 | `bound`：不做改动 |
 | 已属于其他账号 | `switched`：为该账号签发新 token，吊销本设备旧 token；本设备切换到该账号 |
 
-当前账号没有绑定任何身份且已有联系人或项目时，设置页提示：若切换到其他账号，当前账号的数据将无法再访问。V3 不合并两个账号的数据。
+当前账号没有绑定任何身份且已有联系人或群组时，设置页提示：若切换到其他账号，当前账号的数据将无法再访问。V3 不合并两个账号的数据。
 
 手机号与邮箱不验证，任何人填写某个已绑定的手机号或邮箱即可登录该账号；生产环境使用前需要加入验证码。
 
@@ -45,8 +45,8 @@ apps/plugin/src/client/
 | 提示绑定 | `ready` 帧中的身份列表为空时，页面顶部显示绑定提示，点击进入设置页「登录方式」 |
 | 手机号 / 邮箱 | 填写 → `POST /api/auth/identities` → 规整格式（手机号 E.164、邮箱小写）→ 归属判断 → 返回 `AuthResult` |
 | GitHub | `POST /api/auth/github` 创建登录会话 → 插件打开返回的授权地址 → 用户在 GitHub 授权 → GitHub 跳转到 `GET /api/auth/github/callback` → 服务端换取 GitHub 用户 ID、做归属判断、把结果写入登录会话，页面提示回到 DSH → 插件每 2 秒 `GET /api/auth/github/{id}`，拿到 `AuthResult` 后停止 |
-| 切换账号 | `AuthResult.outcome` 为 `switched` → 插件保存新 token、清空内存数据、重连 WebSocket，重新拉取联系人与项目 |
-| 多设备同步 | 联系人、项目、消息从服务端拉取，无需额外处理；上报已读位置后向自己所有连接推送 `project.read`；修改昵称或绑定身份后向自己所有连接推送 `me.updated`，修改昵称时再向同项目成员推送 `member.updated` |
+| 切换账号 | `AuthResult.outcome` 为 `switched` → 插件保存新 token、清空内存数据、重连 WebSocket，重新拉取联系人与群组 |
+| 多设备同步 | 联系人、群组、消息从服务端拉取，无需额外处理；上报已读位置后向自己所有连接推送 `group.read`；修改昵称或绑定身份后向自己所有连接推送 `me.updated`，修改昵称时再向同群组成员推送 `member.updated` |
 | 退出登录 | `DELETE /api/session` 吊销本设备 token → 清空本地数据 → 按「首次打开」自动创建新账号 |
 | 更换服务端 | 设置页修改服务端地址 → 按「退出登录」处理，在新服务端上创建账号 |
 
@@ -81,7 +81,7 @@ type ServerFrame =
   | { type: 'ready'; payload: Me }             // 原为 Member
   | { type: 'me.updated'; payload: Me }
   | { type: 'member.updated'; payload: Member }
-  | { type: 'project.read'; payload: { projectId: string; lastReadSeq: number } }
+  | { type: 'group.read'; payload: { groupId: string; lastReadSeq: number } }
   // 以及 design.md 中已有的 message.created、contactRequest.updated
 ```
 

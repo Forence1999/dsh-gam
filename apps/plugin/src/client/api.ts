@@ -5,11 +5,16 @@ import type {
   ContactRequest,
   GithubAuth,
   GithubAuthStatus,
+  Invite,
+  InviteAccepted,
+  InviteLink,
   Me,
+  Group,
+  GroupFrame,
   Member,
   Message,
   MessageContent,
-  Project,
+  Reaction,
   RegisterResult,
 } from '../protocol.ts'
 
@@ -56,16 +61,38 @@ export function createApi(serverUrl: string, token?: string) {
       request<ContactRequest>('POST', '/api/contact-requests', { toMemberId }),
     respondContactRequest: (id: string, accept: boolean) =>
       request<ContactRequest>('POST', `/api/contact-requests/${id}/${accept ? 'accept' : 'reject'}`),
-    projects: () => request<Project[]>('GET', '/api/projects'),
-    messages: (projectId: string, query: { after?: number; before?: number; limit: number }) => {
+    groups: () => request<Group[]>('GET', '/api/groups'),
+    createGroup: (topic: string) => request<GroupFrame>('POST', '/api/groups', { topic }),
+    updateGroup: (groupId: string, patch: { topic?: string; ownerId?: string }) =>
+      request<GroupFrame>('PATCH', `/api/groups/${groupId}`, patch),
+    addMember: (groupId: string, memberId: string) =>
+      request<GroupFrame>('POST', `/api/groups/${groupId}/members`, { memberId }),
+    removeMember: (groupId: string, memberId: string) =>
+      request<void>('DELETE', `/api/groups/${groupId}/members/${memberId}`),
+    messages: (groupId: string, query: { after?: number; before?: number; limit: number }) => {
       const params = new URLSearchParams({ limit: String(query.limit) })
       if (query.after !== undefined) params.set('after', String(query.after))
       if (query.before !== undefined) params.set('before', String(query.before))
-      return request<Message[]>('GET', `/api/projects/${projectId}/messages?${params}`)
+      return request<Message[]>('GET', `/api/groups/${groupId}/messages?${params}`)
     },
-    sendMessage: (projectId: string, content: MessageContent) =>
-      request<Message>('POST', `/api/projects/${projectId}/messages`, { content }),
-    markRead: (projectId: string, seq: number) =>
-      request<{ lastReadSeq: number }>('POST', `/api/projects/${projectId}/read`, { seq }),
+    sendMessage: (groupId: string, content: MessageContent, replyToId?: string) =>
+      request<Message>('POST', `/api/groups/${groupId}/messages`, { content, replyToId }),
+    addReaction: (groupId: string, messageId: string, emoji: string) =>
+      request<Reaction[]>('PUT', `/api/groups/${groupId}/messages/${messageId}/reactions`, {
+        emoji,
+      }),
+    removeReaction: (groupId: string, messageId: string, emoji: string) =>
+      request<Reaction[]>(
+        'DELETE',
+        `/api/groups/${groupId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}`,
+      ),
+    markRead: (groupId: string, seq: number) =>
+      request<{ lastReadSeq: number }>('POST', `/api/groups/${groupId}/read`, { seq }),
+    createInvite: (body: { kind: 'contact' | 'group'; groupId?: string; maxUses?: number }) =>
+      request<InviteLink>('POST', '/api/invites', body),
+    getInvite: (code: string) => request<Invite>('GET', `/api/invites/${encodeURIComponent(code)}`),
+    acceptInvite: (code: string) =>
+      request<InviteAccepted>('POST', `/api/invites/${encodeURIComponent(code)}/accept`),
+    member: (memberId: string) => request<Member>('GET', `/api/members/${memberId}`),
   }
 }

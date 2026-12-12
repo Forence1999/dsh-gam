@@ -7,7 +7,7 @@ from fastapi import APIRouter, Response
 from gam_server.deps import HubDep, MemberDep, SessionDep, TokenDep
 from gam_server.errors import NotFoundError
 from gam_server.schemas import MemberOut, MeOut, RegisterOut, RenameIn
-from gam_server.services import accounts, projects
+from gam_server.services import accounts, membership
 
 router = APIRouter()
 
@@ -25,11 +25,11 @@ async def me(session: SessionDep, member: MemberDep) -> MeOut:
 
 @router.patch("/me", response_model=MeOut)
 async def rename(body: RenameIn, session: SessionDep, hub: HubDep, member: MemberDep) -> MeOut:
-    """修改昵称后推送给自己的所有连接（me.updated）与同项目成员（member.updated）。"""
+    """修改昵称后推送给自己的所有连接（me.updated）与同群组成员（member.updated）。"""
     member = await accounts.rename(session, member, body.display_name)
     out = await accounts.get_me(session, member.account_id)
     await hub.push([member.id], "me.updated", out.model_dump(mode="json", by_alias=True))
-    others = await projects.co_member_ids(session, member.id)
+    others = await membership.co_member_ids(session, member.id)
     await hub.push(others, "member.updated", out.member.model_dump(mode="json", by_alias=True))
     return out
 

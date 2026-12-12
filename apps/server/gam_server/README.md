@@ -5,8 +5,8 @@ Gam 中心服务端源码。请求处理分三层：`routers/` 解析参数并�
 ## 文件
 
 - [main.py](./main.py)：应用入口，挂载路由，把业务错误转换为 HTTP 响应；头部 docstring 说明启动方式。
-- [routers/](./routers/)：HTTP 接口（`accounts`、`auth`、`contacts`、`projects`，挂在 `/api` 下）与 WebSocket 推送通道（`ws`，`/ws`）。
-- [services/](./services/)：业务逻辑：`accounts` 创建账号、昵称与 token，`identities` 登录身份的绑定与账号切换，`github` GitHub OAuth 登录会话，`contacts` 好友申请与联系人，`projects` 项目与成员，`messages` 消息序号、历史与已读。
+- [routers/](./routers/)：HTTP 接口（`accounts`、`auth`、`contacts`、`groups`，挂在 `/api` 下）与 WebSocket 推送通道（`ws`，`/ws`）。
+- [services/](./services/)：业务逻辑：`accounts` 创建账号、昵称与 token，`identities` 登录身份的绑定与账号切换，`github` GitHub OAuth 登录会话，`contacts` 好友申请与联系人，`groups` 群组与成员，`messages` 消息序号、历史与已读。
 - [models.py](./models.py)：PostgreSQL 表结构。
 - [schemas.py](./schemas.py)：接口数据格式（camelCase JSON），与插件端 `protocol.ts` 一一对应。
 - [hub.py](./hub.py)：在线连接表，按成员推送帧。
